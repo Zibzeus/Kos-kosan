@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Papi Kost Simulator — Juragan Kos Indonesia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <canvas id="gameCanvas" aria-label="Peta isometrik kos dan kawasan sekitar. Klik bangunan, kavling, atau gunakan menu untuk mengelola kos."></canvas>
+
+    <!-- Floating Top HUD Bar (1:1 Reference Layout) -->
+    <header class="top-hud">
+      <div class="hud-pill">
+        <div class="hud-brand">
+          <div class="brand-circle" aria-hidden="true">🏠</div>
+          <div>
+            <div class="brand-row">
+              <strong id="hudKosName">Kos Melati</strong>
+              <span class="lv-badge" id="hudLevel">LV 1</span>
+            </div>
+            <div class="brand-sub">
+              <span id="hudOwner">Papi Budi</span>
+              <span class="xp-track" title="Progres XP Level"><span id="hudXpBar"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-div"></div>
+
+        <div class="hud-time">
+          <div class="time-row">
+            <span id="hudDate">Bln 1, Hr 1</span>
+            <span id="hudClock">🕒 08.00</span>
+          </div>
+          <div class="ctrl-row">
+            <div class="speed-group" role="group" aria-label="Kecepatan waktu">
+              <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">1x</button>
+              <button type="button" class="speed-btn" data-speed="2" aria-pressed="false">2x</button>
+              <button type="button" class="speed-btn" data-speed="4" aria-pressed="false">3x</button>
+              <button type="button" class="speed-btn speed-pause" data-speed="0" aria-pressed="false" aria-label="Jeda waktu">⏸</button>
+            </div>
+            <span class="rep-chip" id="hudRep" aria-label="Reputasi">⭐ 65</span>
+          </div>
+        </div>
+
+        <div class="hud-div"></div>
+
+        <div class="hud-money">
+          <div class="money-row">
+            <strong class="cash-val" id="hudCash">Rp 15jt</strong>
+            <span class="net-pill" id="hudNet">+Rp 0/bln</span>
+          </div>
+          <div class="money-sub">
+            <span id="hudAssets">🏦 Rp 15jt</span>
+            <span id="hudBills">🧾 Tagihan Rp 105rb/bln</span>
+          </div>
+        </div>
+
+        <div class="hud-div hide-sm"></div>
+
+        <div class="hud-right">
+          <span class="stars-pill hide-sm" id="hudStars" aria-label="Rating kos">★★★☆☆</span>
+          <button type="button" class="sync-pill" id="btnSync" aria-label="Kode Simpanan & Sync">
+            <span class="save-dot" id="saveDot" aria-hidden="true"></span>
+            <span>☁️ Sync</span>
+          </button>
+          <button type="button" class="bell-btn" id="btnBell" aria-label="Pesan & Notifikasi">
+            🔔<span class="mini-badge" id="badgeBell" hidden>0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-Top Quick Action Chips -->
+      <div class="quick-chips" role="toolbar" aria-label="Pintasan cepat">
+        <button type="button" class="chip-btn" data-action="misi">
+          🎯 <span>Misi</span><span class="mini-badge" id="badgeMisi" hidden>0</span>
+        </button>
+        <button type="button" class="chip-btn" data-action="bonus">
+          🎁 <span>Bonus</span>
+        </button>
+        <button type="button" class="chip-btn" data-action="hias">
+          🛋️ <span>Hias</span>
+        </button>
+        <button type="button" class="chip-btn" data-action="tukang">
+          👷 <span id="hudWorkers">2/2</span>
+        </button>
+        <button type="button" class="chip-btn" data-action="kawasan">
+          ☀️ <span>Kawasan</span>
+        </button>
+        <button type="button" class="chip-btn chip-dia" data-action="diamond" aria-label="Toko Berlian">
+          💎 <strong id="hudDiamonds">15</strong> <span class="plus-dot">+</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Floating Icon Sidebar -->
+    <aside class="side-rail side-left" aria-label="Kontrol sistem">
+      <button type="button" class="tile-btn" id="btnMute" aria-pressed="false">
+        <span class="tile-ico" id="muteIco">🔊</span>
+        <span>Suara</span>
+      </button>
+      <button type="button" class="tile-btn" data-action="peta">
+        <span class="tile-ico">🗺️</span>
+        <span>Peta</span>
+      </button>
+      <button type="button" class="tile-btn" id="btnXrayLeft" aria-pressed="false">
+        <span class="tile-ico">👁️</span>
+        <span>Tembus</span>
+      </button>
+      <button type="button" class="tile-btn" data-action="menu">
+        <span class="tile-ico">☰</span>
+        <span>Menu</span>
+      </button>
+    </aside>
+
+    <!-- Right Floating Icon Sidebar -->
+    <aside class="side-rail side-right" aria-label="Menu bisnis & pesan">
+      <button type="button" class="tile-btn" data-action="pesan">
+        <span class="tile-ico">💬</span>
+        <span>Pesan</span>
+        <span class="mini-badge" id="badgePesan" hidden>0</span>
+      </button>
+      <button type="button" class="tile-btn" data-action="warung">
+        <span class="tile-ico">🏪</span>
+        <span>Warung</span>
+      </button>
+      <button type="button" class="tile-btn" data-action="iklan">
+        <span class="tile-ico">📣</span>
+        <span>Iklan</span>
+      </button>
+      <button type="button" class="tile-btn" data-action="pinjaman">
+        <span class="tile-ico">🏦</span>
+        <span>Pinjam</span>
+      </button>
+      <button type="button" class="tile-btn" data-action="saham">
+        <span class="tile-ico">📈</span>
+        <span>Saham</span>
+      </button>
+    </aside>
+
+    <!-- Bottom Center Floating Event Banner + 5-Tab Dock -->
+    <div class="bottom-wrap">
+      <button type="button" class="event-pill" id="eventBanner" hidden></button>
+
+      <nav class="dock" aria-label="Menu utama">
+        <button type="button" class="dock-btn" data-tab="kos">
+          <span class="dock-ico" aria-hidden="true">🏠</span>
+          <span>Kos</span>
+        </button>
+        <button type="button" class="dock-btn" data-tab="calon">
+          <span class="dock-ico" aria-hidden="true">📋</span>
+          <span>Calon</span>
+          <span class="mini-badge" id="badgeCalon">4</span>
+        </button>
+        <button type="button" class="dock-btn" data-tab="peringkat">
+          <span class="dock-ico" aria-hidden="true">🏆</span>
+          <span>Peringkat</span>
+        </button>
+        <button type="button" class="dock-btn" data-tab="fasilitas">
+          <span class="dock-ico" aria-hidden="true">🛠️</span>
+          <span>Fasilitas</span>
+        </button>
+        <button type="button" class="dock-btn" data-tab="keuangan">
+          <span class="dock-ico" aria-hidden="true">💵</span>
+          <span>Keuangan</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom-Right Camera & X-Ray Controls -->
+    <div class="cam-controls" role="group" aria-label="Kontrol kamera">
+      <button type="button" class="cam-btn" id="btnZoomOut" aria-label="Perkecil tampilan">−</button>
+      <button type="button" class="cam-btn" id="btnCamReset" aria-label="Reset kamera">🎯</button>
+      <button type="button" class="cam-btn" id="btnZoomIn" aria-label="Perbesar tampilan">+</button>
+      <button type="button" class="cam-btn" id="btnXrayCam" aria-pressed="false" aria-label="Mode tembus gedung">👁️</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite" role="status"></div>
+
+  <!-- Setup Dialog -->
+  <dialog id="setupDialog" class="modal modal-sm" closedby="none" aria-labelledby="setupTitle">
+    <form id="setupForm" class="modal-body">
+      <div class="setup-hero">
+        <span class="setup-tag">Edisi Juragan Kos 8 Lantai</span>
+        <h1 id="setupTitle">Selamat Datang di Kos Melati!</h1>
+        <p class="muted">Modal awal Rp 15jt! Lengkapi kamar 7 slot perabot, buka Warung Kos, beli kavling jalanan, hingga main Bursa Saham.</p>
+      </div>
+
+      <fieldset class="radio-group">
+        <legend>Pilih Sapaan</legend>
+        <label class="radio-card">
+          <input type="radio" name="title" value="Papi" checked>
+          <span>👨 Papi Kos</span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="title" value="Mami">
+          <span>👩 Mami Kos</span>
+        </label>
+      </fieldset>
+
+      <div class="field">
+        <label for="ownerInput">Nama Juragan</label>
+        <input id="ownerInput" name="ownerName" type="text" maxlength="22" value="Budi" required autocomplete="given-name">
+      </div>
+
+      <div class="field">
+        <label for="kosInput">Nama Bangunan Kos</label>
+        <input id="kosInput" name="kosName" type="text" maxlength="26" value="Kos Melati" required>
+      </div>
+
+      <button type="submit" class="btn btn-emerald btn-full" autofocus>Mulai Kelola Kos</button>
+    </form>
+  </dialog>
+
+  <!-- Main Management Panel Dialog -->
+  <dialog id="panelDialog" class="modal modal-lg" closedby="any" aria-labelledby="panelTitle">
+    <div class="modal-header">
+      <h1 id="panelTitle">Panel Kos</h1>
+      <form method="dialog">
+        <button type="submit" class="close-btn" aria-label="Tutup panel">✕</button>
+      </form>
+    </div>
+    <div id="panelContent" class="modal-body"></div>
+  </dialog>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="confirmDialog" class="modal modal-sm" closedby="any" aria-labelledby="confirmTitle">
+    <div class="modal-header">
+      <h1 id="confirmTitle">Konfirmasi</h1>
+      <form method="dialog">
+        <button type="submit" class="close-btn" aria-label="Tutup">✕</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <p id="confirmBody"></p>
+      <form method="dialog" class="modal-actions">
+        <button value="cancel" class="btn btn-secondary" autofocus>Batal</button>
+        <button value="ok" id="confirmOkBtn" class="btn btn-danger">Ya, Lanjutkan</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="engine.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
