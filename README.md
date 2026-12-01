@@ -1,4 +1,4 @@
-# Papi Kost Simulator
+# Kost Simulator
 
 Game simulasi manajemen bisnis kos-kosan 2.5D isometrik khas Indonesia berbasis HTML5 Canvas & JavaScript murni (tanpa build step / tanpa dependensi eksternal).
 
